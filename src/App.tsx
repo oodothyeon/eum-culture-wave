@@ -18,7 +18,7 @@ function SkyHeader() {
   const { brand } = siteContent
   return (
     <main className="relative flex-1">
-      <div className="absolute inset-0 flex items-center justify-center">
+      <div className="absolute inset-0 flex items-center px-5 lg:px-8">
         <img
           src={brand.logoImageHeader ?? brand.logoImage}
           alt={`${brand.nameEn} ${brand.nameKo}`}
