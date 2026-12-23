@@ -1,0 +1,116 @@
+/* vendored webfonts (offline single-file build) — must precede @tailwind */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Core sky tokens used by raw CSS below — mirror tailwind.config.js primary-500 / primary-100
+   so raw-CSS gradients never introduce off-ramp colors */
+:root {
+  --sky-top: #68a8d8; /* primary-500 */
+  --sky-pale: #dcebf7; /* primary-100 */
+}
+
+/* Fixed top veil in the sky's top color: content scrolling under the header
+   fades out beneath it (the overlapped part becomes transparent) */
+.header-veil {
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-top) 55%, transparent 100%);
+}
+
+/* Sky backdrop: solid brand blue across the header/veil zone (160px), then a
+   smooth blend into the pale lower sky — no seam where the veil overlaps */
+.sky-bg {
+  /* mid stop derived from the ramp endpoints (≈ #9cc9ea) — no off-ramp literal */
+  background: linear-gradient(
+    to bottom,
+    var(--sky-top) 0%,
+    var(--sky-top) 160px,
+    color-mix(in srgb, var(--sky-top) 52%, var(--sky-pale)) 45%,
+    var(--sky-pale) 100%
+  );
+}
+
+body {
+  @apply bg-primary-100 font-sans text-ink antialiased;
+}
+
+/* ---------- Hero scroll cue ---------- */
+@keyframes cue-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(9px);
+    opacity: 0.35;
+  }
+}
+.animate-cue {
+  animation: cue-bounce 1.6s ease-in-out infinite;
+}
+
+/* ---------- Slider card sizing ---------- */
+/* gap-8 = 2rem; CapabilitySlider: 1 card on mobile, 1.5 cards on desktop so the
+   4:3 photo (half the card) matches the PortfolioSlider photo width (3-up, full card) */
+.cap-card {
+  flex: 0 0 100%;
+}
+@media (min-width: 1024px) {
+  .cap-card {
+    flex-basis: calc((100% - 2rem) / 1.5);
+  }
+}
+
+/* PortfolioSlider: 1 / 2 / 3 cards by breakpoint */
+.pf-card {
+  flex: 0 0 100%;
+}
+@media (min-width: 640px) {
+  .pf-card {
+    flex-basis: calc((100% - 2rem) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .pf-card {
+    flex-basis: calc((100% - 4rem) / 3);
+  }
+}
+
+/* CapabilitySlider photos: fade the image itself to transparent over the
+   header-gradient height (160px) at top and bottom, so the section's sky
+   background shows through instead of a colored overlay */
+.cap-photo-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 160px, #000 calc(100% - 160px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 160px, #000 calc(100% - 160px), transparent 100%);
+}
+
+/* ---------- Underwater footer ---------- */
+@keyframes wave-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.wave-track {
+  animation: wave-slide 8s linear infinite;
+}
+.wave-track-slow {
+  animation: wave-slide 15s linear infinite reverse;
+}
+
+@keyframes whale-idle {
+  0%,
+  100% {
+    filter: drop-shadow(0 6px 14px rgba(7, 58, 80, 0.25)); /* water-800 @ 25% */
+  }
+  50% {
+    filter: drop-shadow(0 12px 22px rgba(7, 58, 80, 0.35)); /* water-800 @ 35% */
+  }
+}
