@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { siteContent } from '../data/siteContent'
 
-// Cross-section height for the shallow-sea footer (siteContent.ts stays untouched)
-const WATER_HEIGHT = 440
+// Cross-section height: viewport-ratio driven — mobile 1/2, desktop 2/3 of the screen
+// (set via Tailwind classes on the water div; the JS side reads the real pixel height)
 
 /** Custom whale image if provided, otherwise the white line-art whale (SVG). */
 function WhaleArt() {
@@ -101,8 +101,9 @@ export default function UnderwaterFooter() {
 
     const initPos = () => {
       const r = footer.getBoundingClientRect()
+      const wh = water.getBoundingClientRect().height
       S.x = S.tx = r.width * 0.5
-      S.y = S.ty = WATER_HEIGHT * 0.55
+      S.y = S.ty = wh * 0.55
       S.vx = S.vy = 0
     }
     initPos()
@@ -292,8 +293,7 @@ export default function UnderwaterFooter() {
       {/* ===== Shallow sea cross-section: pale sky blends seamlessly into water ===== */}
       <div
         ref={waterRef}
-        className="relative bg-gradient-to-b from-water-300 via-water-400 to-water-600"
-        style={{ height: WATER_HEIGHT }}
+        className="relative h-[50vh] bg-gradient-to-b from-water-300 via-water-400 to-water-600 lg:h-[66.666vh]"
       >
         {/* delicate double sine-wave waterline */}
         <div className="wave-track-slow absolute -top-14 left-0 flex w-[200%] opacity-70">
