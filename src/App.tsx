@@ -1,4 +1,4 @@
-import Navbar from './components/Navbar'
+import { siteContent } from './data/siteContent'
 
 import UnderwaterFooter from './components/UnderwaterFooter'
 
@@ -10,13 +10,30 @@ function SkyBackdrop() {
   )
 }
 
+/** The sky area doubles as the header: brand logo centered in the space above the sea.
+ *  PC: sea takes 3/5 of the screen, so the logo centers in the remaining top 2/5.
+ *  Mobile: sea takes 2/5, so the logo centers in the top 3/5. */
+
+function SkyHeader() {
+  const { brand } = siteContent
+  return (
+    <main className="relative flex-1">
+      <div className="absolute inset-0 flex items-center justify-center">
+        <img
+          src={brand.logoImageHeader ?? brand.logoImage}
+          alt={`${brand.nameEn} ${brand.nameKo}`}
+          className="h-[72px] w-auto"
+        />
+      </div>
+    </main>
+  )
+}
+
 export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <SkyBackdrop />
-      <Navbar />
-      {/* empty sky stretch: the page is just sky, the header logo and the sea with the whale */}
-      <main className="flex-1" aria-hidden="true" />
+      <SkyHeader />
       <UnderwaterFooter />
     </div>
   )
