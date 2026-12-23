@@ -262,6 +262,11 @@ export default function UnderwaterFooter() {
       }
       S.x += S.vx
       S.y += S.vy
+      // hard clamp the rendered position: a transformed absolutely-positioned
+      // element below the footer's bottom edge grows the document -> scrollbar
+      const fr = footer.getBoundingClientRect()
+      S.x = Math.min(Math.max(S.x, 80), fr.width - 80)
+      S.y = Math.min(Math.max(S.y, -160), fr.height - 50)
       // facing follows the cursor's horizontal direction with a wide deadband
       // (40px), frozen while a flip is running, and frozen entirely while the
       // whale is above the waterline — no left-right flipping or swimming tilt
