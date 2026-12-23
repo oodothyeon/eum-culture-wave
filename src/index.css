@@ -15,20 +15,12 @@ html {
   --sky-pale: #dcebf7; /* primary-100 */
 }
 
-/* Fixed top veil in the sky's top color: content scrolling under the header
-   fades out beneath it (the overlapped part becomes transparent) */
-.header-veil {
-  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-top) 55%, transparent 100%);
-}
-
-/* Sky backdrop: solid brand blue across the header/veil zone (160px), then a
-   smooth blend into the pale lower sky — no seam where the veil overlaps */
+/* Sky backdrop: brand blue at the top blending smoothly into the pale lower sky */
 .sky-bg {
   /* mid stop derived from the ramp endpoints (≈ #9cc9ea) — no off-ramp literal */
   background: linear-gradient(
     to bottom,
     var(--sky-top) 0%,
-    var(--sky-top) 160px,
     color-mix(in srgb, var(--sky-top) 52%, var(--sky-pale)) 45%,
     var(--sky-pale) 100%
   );
