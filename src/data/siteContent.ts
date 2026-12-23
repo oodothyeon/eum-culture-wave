@@ -150,7 +150,7 @@ export const siteContent = {
     waterHeight: 420,
     whaleImage: whaleArt, // custom whale art (white whale illustration); falls back to inline SVG line-art
     bottomBar:
-      'EUM CULTURE INC. | 02-338-7000 | jay@clapp.kr | 서울특별시 마포구 동교로 22길 19, 6층(서교동)',
+      'EUM CULTURE INC. | 02-338-7000 | jay@clapp.kr | 서울특별시 마포구 동교로 22길 19, 6층 (서교동)',
     copyright: '© EUM CULTURE INC. All rights reserved.',
   },
 } as const
