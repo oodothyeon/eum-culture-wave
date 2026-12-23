@@ -296,11 +296,11 @@ export default function UnderwaterFooter() {
         style={{ height: WATER_HEIGHT }}
       >
         {/* delicate double sine-wave waterline */}
-        <div className="wave-track-slow absolute -top-6 left-0 flex w-[200%] opacity-70">
+        <div className="wave-track-slow absolute -top-10 left-0 flex w-[200%] opacity-70">
           <WaveTile className="h-9 w-1/2 text-water-foam" />
           <WaveTile className="h-9 w-1/2 text-water-foam" />
         </div>
-        <div className="wave-track absolute -top-4 left-0 flex w-[200%]">
+        <div className="wave-track absolute -top-8 left-0 flex w-[200%]">
           <WaveTile className="h-8 w-1/2 text-white" />
           <WaveTile className="h-8 w-1/2 text-white" />
         </div>
