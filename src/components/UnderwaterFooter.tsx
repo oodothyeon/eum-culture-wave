@@ -293,7 +293,7 @@ export default function UnderwaterFooter() {
       {/* ===== Shallow sea cross-section: pale sky blends seamlessly into water ===== */}
       <div
         ref={waterRef}
-        className="relative h-[50vh] bg-gradient-to-b from-water-300 via-water-400 to-water-600 lg:h-[60vh]"
+        className="relative h-[40vh] bg-gradient-to-b from-water-300 via-water-400 to-water-600 lg:h-[60vh]"
       >
         {/* delicate double sine-wave waterline */}
         <div className="wave-track-slow absolute -top-11 left-0 flex w-[200%] opacity-70">
