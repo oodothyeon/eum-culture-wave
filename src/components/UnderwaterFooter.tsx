@@ -1,0 +1,326 @@
+import { useEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { siteContent } from '../data/siteContent'
+
+// Cross-section height for the shallow-sea footer (siteContent.ts stays untouched)
+const WATER_HEIGHT = 440
+
+/** Custom whale image if provided, otherwise the white line-art whale (SVG). */
+function WhaleArt() {
+  const [failed, setFailed] = useState(false)
+  if (!failed) {
+    return (
+      <img
+        src={siteContent.footer.whaleImage}
+        alt="whale"
+        onError={() => setFailed(true)}
+        className="h-[76px] w-[152px] -scale-x-100 object-contain lg:h-[95px] lg:w-[190px]"
+        draggable={false}
+      />
+    )
+  }
+  return <WhaleSvg />
+}
+
+/** White line-art whale (SVG), facing right. */
+function WhaleSvg() {
+  return (
+    <svg viewBox="0 0 200 100" fill="none" aria-hidden="true" className="h-[76px] w-[152px] lg:h-[95px] lg:w-[190px]">
+      {/* body */}
+      <path
+        d="M14 58 C 22 36, 52 22, 88 22 C 128 22, 162 38, 178 54 C 164 70, 128 80, 88 80 C 54 80, 26 72, 14 58 Z"
+        stroke="white"
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+        fill="rgba(255,255,255,0.08)"
+      />
+      {/* tail flukes */}
+      <path d="M15 57 C 7 50, 4 42, 6 33 C 12 40, 17 47, 20 53" stroke="white" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M15 60 C 8 66, 6 74, 8 82 C 13 75, 18 68, 21 62" stroke="white" strokeWidth="3.5" strokeLinecap="round" />
+      {/* pectoral fin */}
+      <path d="M96 79 C 100 89, 110 95, 119 92 C 112 86, 105 82, 99 79" stroke="white" strokeWidth="3" strokeLinecap="round" />
+      {/* eye + smile */}
+      <circle cx="159" cy="46" r="3.4" fill="white" />
+      <path d="M148 62 C 155 66, 164 66, 171 61" stroke="white" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** One seamless, tileable sine-wave tile (repeated twice inside a 200%-wide track). */
+function WaveTile({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M0 32 C 100 12, 200 12, 300 32 C 400 52, 500 52, 600 32 C 700 12, 800 12, 900 32 C 1000 52, 1100 52, 1200 32 L1200 60 L0 60 Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
+// Gesture-based swirl detection: accumulate the turning of the cursor's
+// velocity vector. A circular motion turns the velocity vector by a full
+// 2*pi regardless of circle size; straight sweeps barely turn it at all.
+const TURN_WINDOW_MS = 1750
+const MIN_CURSOR_SPEED = 0.225 // px per ms; below this, ignore as jitter
+// touch screens get a more generous (smaller) turn threshold: taps/swipes are
+// choppier than a mouse circle, so a full 315deg is hard to accumulate there
+const turnRequired = () =>
+  Math.PI * (window.matchMedia('(pointer: coarse)').matches ? 215 / 180 : 1.75)
+// whale + bubble effect scale on touch screens
+const effectScale = () => (window.matchMedia('(pointer: coarse)').matches ? 0.8 : 1)
+
+export default function UnderwaterFooter() {
+  const { footer } = siteContent
+
+  const footerRef = useRef<HTMLElement>(null)
+  const waterRef = useRef<HTMLDivElement>(null)
+  const whaleRef = useRef<HTMLDivElement>(null)
+  const bubblesRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const footer = footerRef.current
+    const water = waterRef.current
+    const whale = whaleRef.current
+    const bubbles = bubblesRef.current
+    if (!footer || !water || !whale || !bubbles) return
+
+    // ---- whale state: damped spring toward cursor (fluid inertia) ----
+    const S = {
+      x: 0,
+      y: 0,
+      tx: 0,
+      ty: 0,
+      vx: 0,
+      vy: 0,
+      rot: 0,
+      leap: 0, // brief breach above the waterline when flipping near the surface
+      dir: 1, // facing; held constant during a flip so the head never swings left-right
+      flipping: false,
+    }
+
+    const initPos = () => {
+      const r = footer.getBoundingClientRect()
+      S.x = S.tx = r.width * 0.5
+      S.y = S.ty = WATER_HEIGHT * 0.55
+      S.vx = S.vy = 0
+    }
+    initPos()
+    window.addEventListener('resize', initPos)
+
+    // ---- gesture-based swirl detection (velocity-vector turning) ----
+    let lastVAng: number | null = null
+    let lastX = 0
+    let lastY = 0
+    let lastT = 0
+    let turnAcc = 0
+    let turnT = 0
+
+
+    const spawnBubbles = () => {
+      const k = effectScale() // smaller whale + bubbles on touch screens
+      for (let i = 0; i < 14; i++) {
+        const b = document.createElement('span')
+        const size = (4 + Math.random() * 9) * k
+        b.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;border-radius:9999px;background:rgba(255,255,255,0.85);pointer-events:none;`
+        bubbles.appendChild(b)
+        const bx = S.x + (Math.random() - 0.5) * 70 * k
+        const by = 16 // spawn at the waterline, not at the whale's depth
+        gsap.fromTo(
+          b,
+          { x: bx, y: by, scale: 0.4, opacity: 0.95 },
+          {
+            x: bx + (Math.random() - 0.5) * 60 * k,
+            y: by - (120 + Math.random() * 130) * k,
+            scale: 1 + Math.random() * 0.8,
+            opacity: 0,
+            duration: 0.9 + Math.random() * 0.9,
+            ease: 'power1.out',
+            onComplete: () => b.remove(),
+          },
+        )
+      }
+    }
+
+    // Rotation is a separate action: it fires once, after a fast circular
+    // mouse gesture (velocity vector turns a full 2*pi). Implemented slow and
+    // graceful; the breach falls back smoothly (time-based tween, no judder).
+    let lastFlipEnd = -Infinity
+    // In-place 360 spin only — no breach, the whale just keeps following the cursor.
+    // The whale faces the direction of the swirl gesture (sign of accumulated turn).
+    // Spin direction matches the swirl gesture (sign of accumulated turning):
+    // counterclockwise gesture -> counterclockwise barrel roll
+    const triggerFlip = (turnSign: number) => {
+      if (S.flipping) return
+      S.flipping = true
+      spawnBubbles()
+      // near the surface the spin breaches clearly above the waterline;
+      // deep down it stays submerged
+      const peak = S.y < 160 ? 1 : 0
+      gsap
+        .timeline({
+          onComplete: () => {
+            S.flipping = false
+            lastFlipEnd = performance.now()
+          },
+        })
+        .to(S, { leap: peak, duration: 0.7, ease: 'power1.out' }, 0)
+        .to(S, { rot: S.rot + 360 * (turnSign >= 0 ? 1 : -1), duration: 2.2, ease: 'power1.inOut' }, 0.2)
+        .to(S, { leap: 0, duration: 1.0, ease: 'power1.inOut' }, 1.6) // gentle drop back into the water
+    }
+
+    const onMove = (clientX: number, clientY: number) => {
+      const r = footer.getBoundingClientRect()
+      const x = clientX - r.left
+      const y = clientY - r.top
+      // cursor may roam freely in and out of the water (well above the waterline)
+      if (x < -80 || x > r.width + 80 || y < -400 || y > r.height + 80) return
+
+      // follow target always tracks the cursor (also during a flip), so after a
+      // rotation there is no accumulated error and the whale glides back at the
+      // same speed/sensitivity as normal movement — no sudden catch-up
+      S.tx = Math.min(Math.max(x, 80), r.width - 80)
+      S.ty = Math.min(Math.max(y, -20), r.height - 30)
+
+      const now = performance.now()
+      const dt = now - lastT
+
+      // swirl gesture: the cursor's velocity vector keeps turning (circular
+      // motion, any depth, any radius); straight fast moves barely turn it
+      if (dt > 0) {
+        const vx = x - lastX
+        const vy = y - lastY
+        const speed = Math.hypot(vx, vy) / dt // px per ms
+        if (speed > MIN_CURSOR_SPEED) {
+          const vAng = Math.atan2(vy, vx)
+          if (lastVAng !== null) {
+            let d = vAng - lastVAng
+            while (d > Math.PI) d -= 2 * Math.PI
+            while (d < -Math.PI) d += 2 * Math.PI
+            if (now - turnT > TURN_WINDOW_MS) {
+              turnAcc = 0
+              turnT = now
+            }
+            turnAcc += d
+            // fire once per gesture; cooldown prevents an immediate second flip
+            if (Math.abs(turnAcc) >= turnRequired() && now - lastFlipEnd > 1000) {
+              triggerFlip(Math.sign(turnAcc))
+              turnAcc = 0
+            }
+          }
+          lastVAng = vAng
+        }
+      }
+      lastX = x
+      lastY = y
+      lastT = now
+    }
+
+    // touch: feed the same tracker with the first touch point so swirl
+    // gestures work on mobile too (choppy taps count thanks to the
+    // more generous turn threshold on coarse pointers)
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0]
+      if (t) onMove(t.clientX, t.clientY)
+    }
+    const onMouse = (e: MouseEvent) => onMove(e.clientX, e.clientY)
+    window.addEventListener('mousemove', onMouse, { passive: true })
+    window.addEventListener('touchmove', onTouch, { passive: true })
+
+    // ---- render loop: damped spring (stiffness + damping) for fluid glide ----
+    // high stiffness + damping: tracks the cursor tip closely with little phase lag,
+    // while staying smooth
+    const DAMPING = 0.92
+    // horizontal follow is the reference; vertical is tuned down to match its feel
+    // (vertical also gets tilt rotation, which otherwise makes it feel faster)
+    const STIFFNESS_X = 0.04
+    const STIFFNESS_Y = 0.022
+    const tick = () => {
+      S.vx += (S.tx - S.x) * STIFFNESS_X
+      S.vy += (S.ty - S.y) * STIFFNESS_Y
+      S.vx *= DAMPING
+      S.vy *= DAMPING
+      // clamp peak velocity so the whale never snaps toward the cursor
+      const MAX_V = 8
+      const vMag = Math.hypot(S.vx, S.vy)
+      if (vMag > MAX_V) {
+        S.vx = (S.vx / vMag) * MAX_V
+        S.vy = (S.vy / vMag) * MAX_V
+      }
+      // settle deadzone: when nearly at the target with almost no velocity,
+      // snap exactly onto it so the whale never jitters left-right while idle
+      if (Math.abs(S.tx - S.x) < 0.6 && Math.abs(S.vx) < 0.15) {
+        S.x = S.tx
+        S.vx = 0
+      }
+      if (Math.abs(S.ty - S.y) < 0.6 && Math.abs(S.vy) < 0.15) {
+        S.y = S.ty
+        S.vy = 0
+      }
+      S.x += S.vx
+      S.y += S.vy
+      // facing follows the cursor's horizontal direction with a wide deadband
+      // (40px), frozen while a flip is running, and frozen entirely while the
+      // whale is above the waterline — no left-right flipping or swimming tilt
+      // in the air, so surface movement stays natural
+      const renderY = S.y - S.leap * 140
+      const aboveWater = renderY < 0
+      // tilt weight fades smoothly with depth (0 above water, full 40px below) —
+      // no hard on/off at the waterline, so no stutter while rotating at the surface
+      const depthFactor = Math.max(0, Math.min(1, renderY / 40))
+      if (!S.flipping && !aboveWater) {
+        const dxTarget = S.tx - S.x
+        if (Math.abs(dxTarget) > 40) S.dir = dxTarget > 0 ? 1 : -1
+      }
+      const tilt = depthFactor * Math.max(-12, Math.min(12, S.vy * 1.2))
+      // fixed breach lift — independent of depth, so no position kink at the surface
+      const lift = S.leap * 140
+      whale.style.transform = `translate(${S.x}px, ${S.y - lift}px) translate(-50%, -50%) rotate(${S.rot + tilt}deg) scaleX(${S.dir})`
+    }
+    gsap.ticker.add(tick)
+
+    return () => {
+      window.removeEventListener('resize', initPos)
+      window.removeEventListener('mousemove', onMouse)
+      window.removeEventListener('touchmove', onTouch)
+      gsap.ticker.remove(tick)
+    }
+  }, [])
+
+  return (
+    <footer id={footer.id} ref={footerRef} className="relative scroll-mt-24 overflow-x-clip">
+      {/* ===== Shallow sea cross-section: pale sky blends seamlessly into water ===== */}
+      <div
+        ref={waterRef}
+        className="relative bg-gradient-to-b from-water-300 via-water-400 to-water-600"
+        style={{ height: WATER_HEIGHT }}
+      >
+        {/* delicate double sine-wave waterline */}
+        <div className="wave-track-slow absolute -top-6 left-0 flex w-[200%] opacity-70">
+          <WaveTile className="h-9 w-1/2 text-water-foam" />
+          <WaveTile className="h-9 w-1/2 text-water-foam" />
+        </div>
+        <div className="wave-track absolute -top-4 left-0 flex w-[200%]">
+          <WaveTile className="h-8 w-1/2 text-white" />
+          <WaveTile className="h-8 w-1/2 text-white" />
+        </div>
+      </div>
+
+      {/* ===== Bottom info bar ??deep-water continuation ===== */}
+      <div className="relative bg-gradient-to-b from-water-600 to-water-800 px-5 py-8 text-center">
+        <p className="text-base font-medium tracking-wide text-white sm:text-lg">{footer.bottomBar}</p>
+        <p className="mt-3 font-display text-sm tracking-wide text-water-300">{footer.copyright}</p>
+      </div>
+
+      {/* whale + bubbles roam the entire footer */}
+      <div ref={bubblesRef} className="pointer-events-none absolute inset-0 z-10" />
+      <div
+        ref={whaleRef}
+        className="absolute left-0 top-0 z-20 will-change-transform"
+        style={{ animation: 'whale-idle 3.2s ease-in-out infinite' }}
+      >
+        <WhaleArt />
+      </div>
+    </footer>
+  )
+}
