@@ -20,7 +20,7 @@ function SkyHeader() {
     <main className="relative flex-1">
       <div className="absolute inset-0 flex items-center">
         {/* centered, raised by half the wave height (~20px) so the logo clears the moving waterline */}
-        <div className="mx-auto flex w-full max-w-7xl -translate-y-5 items-center px-5 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl -translate-y-2.5 items-center px-5 lg:px-8">
           <img
             src={brand.logoImageHeader ?? brand.logoImage}
             alt={`${brand.nameEn} ${brand.nameKo}`}
