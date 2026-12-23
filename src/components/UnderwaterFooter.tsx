@@ -181,7 +181,9 @@ export default function UnderwaterFooter() {
       // rotation there is no accumulated error and the whale glides back at the
       // same speed/sensitivity as normal movement — no sudden catch-up
       S.tx = Math.min(Math.max(x, 80), r.width - 80)
-      S.ty = Math.min(Math.max(y, -20), r.height - 30)
+      // clamp so the whale's lower half never crosses the page's bottom edge
+      // (footer is the last element — overflow there grows the scrollbar)
+      S.ty = Math.min(Math.max(y, -20), r.height - 60)
 
       const now = performance.now()
       const dt = now - lastT
