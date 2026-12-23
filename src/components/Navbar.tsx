@@ -20,7 +20,7 @@ function LogoMark() {
       src={brand.logoImageHeader ?? brand.logoImage}
       alt={`${brand.nameEn} ${brand.nameKo}`}
       onError={() => setFailed(true)}
-      className="h-12 w-auto"
+      className="h-[72px] w-auto"
     />
   )
 }
