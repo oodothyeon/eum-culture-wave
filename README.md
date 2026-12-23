@@ -1,2 +1,2 @@
-# eum-culture-wave
-Eum Culture (??????) landing ??wave edition
+# eum-culture-demo
+Eum Culture landing demo
