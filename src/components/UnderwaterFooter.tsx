@@ -409,7 +409,7 @@ export default function UnderwaterFooter() {
         f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg)`
         // eat only when the whale's head / cursor actually reaches the food
         const d = Math.hypot(f.x - mouthX, f.y - mouthY)
-        if (d < 30 && now2 - lastEat > 1800) {
+        if (d < 50 && now2 - lastEat > 1800) {
           lastEat = now2
           f.eaten = true
           // kill any in-flight spawn-drop tween so it doesn't fight the eat tween on f.y
