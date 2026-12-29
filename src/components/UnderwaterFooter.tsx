@@ -261,7 +261,7 @@ export default function UnderwaterFooter() {
       S.tx = Math.min(Math.max(x, 80), r.width - 80)
       // clamp so the whale's lower half never crosses the page's bottom edge
       // (footer is the last element — overflow there grows the scrollbar)
-      S.ty = Math.min(Math.max(y, -20), r.height - 60)
+      S.ty = Math.min(Math.max(y, -20), r.height - 68)
 
       const now = performance.now()
       const dt = now - lastT
@@ -341,10 +341,13 @@ export default function UnderwaterFooter() {
       S.x += S.vx
       S.y += S.vy
       // hard clamp the rendered position: a transformed absolutely-positioned
-      // element below the footer's bottom edge grows the document -> scrollbar
+      // element past the footer's edge grows the document -> scrollbar flicker.
+      // clamp by the whale's real half-size (desktop 190x95, mobile 152x76)
       const fr = footer.getBoundingClientRect()
-      S.x = Math.min(Math.max(S.x, 80), fr.width - 80)
-      S.y = Math.min(Math.max(S.y, -160), fr.height - 50)
+      const halfW = whale.offsetWidth / 2 + 8
+      const halfH = whale.offsetHeight / 2 + 8
+      S.x = Math.min(Math.max(S.x, halfW), fr.width - halfW)
+      S.y = Math.min(Math.max(S.y, -160), fr.height - halfH)
       // facing follows the cursor's horizontal direction with a wide deadband
       // (40px), frozen while a flip is running, and frozen entirely while the
       // whale is above the waterline — no left-right flipping or swimming tilt
@@ -409,7 +412,7 @@ export default function UnderwaterFooter() {
         f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg)`
         // eat only when the whale's head / cursor actually reaches the food
         const d = Math.hypot(f.x - mouthX, f.y - mouthY)
-        if (d < 50 && now2 - lastEat > 1800) {
+        if (d < 60 && now2 - lastEat > 1800) {
           lastEat = now2
           f.eaten = true
           // kill any in-flight spawn-drop tween so it doesn't fight the eat tween on f.y
