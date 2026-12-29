@@ -412,16 +412,19 @@ export default function UnderwaterFooter() {
         if (d < 70 && now2 - lastEat > 1800) {
           lastEat = now2
           f.eaten = true
-          // food gets sucked into the mouth and shrinks away
+          // kill any in-flight spawn-drop tween so it doesn't fight the eat tween on f.y
+          gsap.killTweensOf(f)
+          f.opacity = 0.92
+          // food gets sucked into the mouth and shrinks away; progress-based so the
+          // full animation always plays even if the food was already very close
           gsap.to(f, {
             x: mouthX,
             y: mouthY,
             rot: f.rot + 360,
             duration: 0.9,
             ease: 'power2.in',
-            onUpdate: () => {
-              const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 70))
-              const sc = 1 - p
+            onUpdate: function () {
+              const sc = 1 - this.progress()
               // 0.8 -> 0.7 구간에서 0까지 빠르게 페이드아웃
               if (sc < 0.8) {
                 f.el.style.opacity = String(Math.max(0, (sc - 0.7) / 0.1))
