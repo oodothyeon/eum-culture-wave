@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { siteContent } from '../data/siteContent'
 
+import foodShrimp from '../assets/images/food-shrimp.svg'
+import foodBag from '../assets/images/food-bag.svg'
+import foodCan from '../assets/images/food-can.svg'
+
 // Cross-section height: viewport-ratio driven — mobile 1/2, desktop 2/3 of the screen
 // (set via Tailwind classes on the water div; the JS side reads the real pixel height)
 
@@ -77,6 +81,7 @@ export default function UnderwaterFooter() {
   const waterRef = useRef<HTMLDivElement>(null)
   const whaleRef = useRef<HTMLDivElement>(null)
   const bubblesRef = useRef<HTMLDivElement>(null)
+  const foodsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const footer = footerRef.current
@@ -97,7 +102,9 @@ export default function UnderwaterFooter() {
       leap: 0, // brief breach above the waterline when flipping near the surface
       dir: 1, // facing; held constant during a flip so the head never swings left-right
       flipping: false,
+      gulp: 0, // brief scale-up when swallowing food
     }
+    let lastEat = -Infinity
 
     const initPos = () => {
       const r = footer.getBoundingClientRect()
@@ -108,6 +115,67 @@ export default function UnderwaterFooter() {
     }
     initPos()
     window.addEventListener('resize', initPos)
+
+    // ---- food objects (shrimp / bag / can) scattered in the sea ----
+    const FOOD_SRC = [foodShrimp, foodBag, foodCan]
+    const FOOD_TARGET = 10
+    const FOOD_MIN = 6
+    const FOOD_MARGIN = 56 // keep away from edges so nothing parks in a corner
+    type Food = {
+      el: HTMLImageElement
+      x: number
+      y: number
+      vx: number
+      vy: number // sink(+) / float(-)
+      rot: number
+      vr: number
+      phase: number
+      opacity: number
+      eaten: boolean
+    }
+    const foods: Food[] = []
+
+    const spawnFood = () => {
+      const layer = foodsRef.current
+      if (!layer || foods.length >= FOOD_TARGET) return
+      const fr = footer.getBoundingClientRect()
+      const wh = water.getBoundingClientRect().height
+      const k = effectScale()
+      const el = document.createElement('img')
+      el.src = FOOD_SRC[Math.floor(Math.random() * FOOD_SRC.length)]
+      el.draggable = false
+      el.style.cssText = `position:absolute;left:0;top:0;width:${46 * k}px;opacity:0;pointer-events:none;`
+      layer.appendChild(el)
+      const sink = Math.random() < 0.6 // most sink, some float
+      const f: Food = {
+        el,
+        x: FOOD_MARGIN + Math.random() * Math.max(1, fr.width - FOOD_MARGIN * 2),
+        // spawn slightly above the target depth, then drop/settle into place
+        y: 30 + Math.random() * Math.max(1, wh - 90),
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: sink ? 0.25 + Math.random() * 0.2 : -(0.12 + Math.random() * 0.12),
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 1.2,
+        phase: Math.random() * Math.PI * 2,
+        opacity: 0,
+        eaten: false,
+      }
+      foods.push(f)
+      const dropY = f.y
+      f.y = dropY - 70 - Math.random() * 50 // start above, fall in
+      gsap.fromTo(
+        f,
+        { y: f.y, opacity: 0 },
+        { y: dropY, opacity: 0.92, duration: 1.4 + Math.random(), ease: 'power1.out' },
+      )
+    }
+
+    // initial scatter: 7-10 objects
+    for (let i = 0; i < 7 + Math.floor(Math.random() * 4); i++) spawnFood()
+    // periodic respawn: when below FOOD_MIN, trickle back up to FOOD_TARGET
+    const respawnTimer = window.setInterval(() => {
+      if (foods.filter((f) => !f.eaten).length < FOOD_MIN) spawnFood()
+    }, 3000)
 
     // ---- gesture-based swirl detection (velocity-vector turning) ----
     let lastVAng: number | null = null
@@ -283,7 +351,59 @@ export default function UnderwaterFooter() {
       const tilt = depthFactor * Math.max(-12, Math.min(12, S.vy * 1.2))
       // fixed breach lift — independent of depth, so no position kink at the surface
       const lift = S.leap * 140
-      whale.style.transform = `translate(${S.x}px, ${S.y - lift}px) translate(-50%, -50%) rotate(${S.rot + tilt}deg) scaleX(${S.dir})`
+      // gulp: brief scale-up when eating (image-free "swallow" cue)
+      const gulp = 1 + (S.gulp ?? 0) * 0.18
+      whale.style.transform = `translate(${S.x}px, ${S.y - lift}px) translate(-50%, -50%) rotate(${S.rot + tilt}deg) scaleX(${S.dir * gulp}) scaleY(${gulp})`
+
+      // ---- food drift (current-like) + whale eating ----
+      const wh = water.getBoundingClientRect().height
+      const now2 = performance.now()
+      const t = now2 / 1000
+      const mouthX = S.x + S.dir * 70
+      const mouthY = S.y - lift
+      for (const f of foods) {
+        if (f.eaten) continue
+        // current: slow horizontal drift + gentle bobbing; bounce off margins
+        f.x += f.vx + Math.sin(t * 0.5 + f.phase) * 0.12
+        f.y += f.vy * 0.4 + Math.cos(t * 0.7 + f.phase) * 0.1
+        f.rot += f.vr
+        const minX = FOOD_MARGIN
+        const maxX = fr.width - FOOD_MARGIN
+        const minY = 30
+        const maxY = wh - 24 // stay inside the water, above the info bar
+        if (f.x < minX) { f.x = minX; f.vx = Math.abs(f.vx) }
+        if (f.x > maxX) { f.x = maxX; f.vx = -Math.abs(f.vx) }
+        if (f.y < minY) { f.y = minY; f.vy = Math.abs(f.vy) }
+        if (f.y > maxY) { f.y = maxY; f.vy = -Math.abs(f.vy) }
+        f.el.style.opacity = String(f.opacity)
+        f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg)`
+        // eat when the whale's head gets close to the food
+        const d = Math.hypot(f.x - mouthX, f.y - mouthY)
+        if (d < 85 && now2 - lastEat > 1800) {
+          lastEat = now2
+          f.eaten = true
+          // wiggle + gulp, food gets sucked into the mouth and shrinks away
+          S.gulp = 1
+          gsap.to(S, { gulp: 0, duration: 0.45, ease: 'power2.out' })
+          gsap.to(f, {
+            x: mouthX,
+            y: mouthY,
+            rot: f.rot + 360,
+            duration: 0.45,
+            ease: 'power2.in',
+            onUpdate: () => {
+              const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 85))
+              f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg) scale(${Math.max(0.05, 1 - p)})`
+            },
+            onComplete: () => {
+              f.el.remove()
+              const idx = foods.indexOf(f)
+              if (idx >= 0) foods.splice(idx, 1)
+            },
+          })
+          spawnBubbles()
+        }
+      }
     }
     gsap.ticker.add(tick)
 
@@ -291,6 +411,8 @@ export default function UnderwaterFooter() {
       window.removeEventListener('resize', initPos)
       window.removeEventListener('mousemove', onMouse)
       window.removeEventListener('touchmove', onTouch)
+      window.clearInterval(respawnTimer)
+      for (const f of foods) f.el.remove()
       gsap.ticker.remove(tick)
     }
   }, [])
@@ -319,7 +441,8 @@ export default function UnderwaterFooter() {
         <p className="mt-3 font-display text-sm tracking-wide text-water-300">{footer.copyright}</p>
       </div>
 
-      {/* whale + bubbles roam the entire footer */}
+      {/* food + bubbles roam the entire footer (under the whale) */}
+      <div ref={foodsRef} className="pointer-events-none absolute inset-0 z-10" />
       <div ref={bubblesRef} className="pointer-events-none absolute inset-0 z-10" />
       <div
         ref={whaleRef}
