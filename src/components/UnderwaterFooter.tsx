@@ -141,7 +141,7 @@ export default function UnderwaterFooter() {
       if (!layer || foods.length >= FOOD_TARGET) return
       const fr = footer.getBoundingClientRect()
       const wh = water.getBoundingClientRect().height
-      const k = effectScale() * 0.9 // 90% of the previous size
+      const k = effectScale() * 0.95 // 95% of the previous size
       const el = document.createElement('img')
       el.src = FOOD_SRC[Math.floor(Math.random() * FOOD_SRC.length)]
       el.draggable = false
@@ -409,7 +409,7 @@ export default function UnderwaterFooter() {
         f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg)`
         // eat when the whale's head gets close to the food
         const d = Math.hypot(f.x - mouthX, f.y - mouthY)
-        if (d < 85 && now2 - lastEat > 1800) {
+        if (d < 70 && now2 - lastEat > 1800) {
           lastEat = now2
           f.eaten = true
           // food gets sucked into the mouth and shrinks away
@@ -420,7 +420,7 @@ export default function UnderwaterFooter() {
             duration: 0.9,
             ease: 'power2.in',
             onUpdate: () => {
-              const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 85))
+              const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 70))
               f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg) scale(${Math.max(0.05, 1 - p)})`
             },
             onComplete: () => {
