@@ -421,7 +421,12 @@ export default function UnderwaterFooter() {
             ease: 'power2.in',
             onUpdate: () => {
               const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 70))
-              f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg) scale(${Math.max(0.05, 1 - p)})`
+              const sc = 1 - p
+              // once it shrinks below half size, just vanish from the screen
+              if (sc < 0.5) {
+                f.el.style.visibility = 'hidden'
+              }
+              f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg) scale(${Math.max(0.05, sc)})`
             },
             onComplete: () => {
               f.el.remove()
