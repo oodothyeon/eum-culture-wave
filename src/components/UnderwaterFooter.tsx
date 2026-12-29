@@ -422,9 +422,9 @@ export default function UnderwaterFooter() {
             onUpdate: () => {
               const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 70))
               const sc = 1 - p
-              // 0.6 -> 0.4 구간에서 0까지 빠르게 페이드아웃
-              if (sc < 0.6) {
-                f.el.style.opacity = String(Math.max(0, (sc - 0.4) / 0.2))
+              // 0.8 -> 0.7 구간에서 0까지 빠르게 페이드아웃
+              if (sc < 0.8) {
+                f.el.style.opacity = String(Math.max(0, (sc - 0.7) / 0.1))
               }
               f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg) scale(${Math.max(0.05, sc)})`
             },
