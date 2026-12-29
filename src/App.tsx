@@ -34,7 +34,7 @@ function SkyHeader() {
 
 export default function App() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <SkyBackdrop />
       <SkyHeader />
       <UnderwaterFooter />
