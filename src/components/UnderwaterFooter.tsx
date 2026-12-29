@@ -162,10 +162,10 @@ export default function UnderwaterFooter() {
         x: fx,
         // spawn slightly above the target depth, then drop/settle into place
         y: fy,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: sink ? 0.25 + Math.random() * 0.2 : -(0.12 + Math.random() * 0.12),
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: sink ? 0.12 + Math.random() * 0.1 : -(0.06 + Math.random() * 0.06),
         rot: Math.random() * 360,
-        vr: (Math.random() - 0.5) * 1.2,
+        vr: (Math.random() - 0.5) * 0.6,
         phase: Math.random() * Math.PI * 2,
         opacity: 0,
         eaten: false,
@@ -176,7 +176,7 @@ export default function UnderwaterFooter() {
       gsap.fromTo(
         f,
         { y: f.y, opacity: 0 },
-        { y: dropY, opacity: 0.92, duration: 2.8 + Math.random() * 2, ease: 'power1.out' },
+        { y: dropY, opacity: 0.92, duration: 3.4 + Math.random() * 2.4, ease: 'power1.out' },
       )
     }
 
@@ -381,7 +381,7 @@ export default function UnderwaterFooter() {
           const d2 = dx * dx + dy * dy
           if (d2 < MIN_GAP_SQ && d2 > 0.01) {
             const d = Math.sqrt(d2)
-            const push = ((MIN_GAP - d) / MIN_GAP) * 0.5
+            const push = ((MIN_GAP - d) / MIN_GAP) * 0.3
             const nx = dx / d
             const ny = dy / d
             a.x -= nx * push
@@ -394,8 +394,8 @@ export default function UnderwaterFooter() {
       for (const f of foods) {
         if (f.eaten) continue
         // current: slow horizontal drift + gentle bobbing; bounce off margins
-        f.x += f.vx + Math.sin(t * 0.5 + f.phase) * 0.12
-        f.y += f.vy * 0.4 + Math.cos(t * 0.7 + f.phase) * 0.1
+        f.x += f.vx + Math.sin(t * 0.25 + f.phase) * 0.06
+        f.y += f.vy * 0.2 + Math.cos(t * 0.35 + f.phase) * 0.05
         f.rot += f.vr
         const minX = FOOD_MARGIN
         const maxX = fr.width - FOOD_MARGIN
@@ -417,14 +417,14 @@ export default function UnderwaterFooter() {
             x: mouthX,
             y: mouthY,
             rot: f.rot + 360,
-            duration: 0.9,
+            duration: 1.1,
             ease: 'power2.in',
             onUpdate: () => {
               const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 70))
               const sc = 1 - p
-              // below 70% size, fade out quickly instead of vanishing abruptly
-              if (sc < 0.7) {
-                f.el.style.opacity = String(Math.max(0, (sc - 0.4) / 0.3))
+              // 0.6 -> 0.4 구간에서 0까지 빠르게 페이드아웃
+              if (sc < 0.6) {
+                f.el.style.opacity = String(Math.max(0, (sc - 0.4) / 0.2))
               }
               f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg) scale(${Math.max(0.05, sc)})`
             },
