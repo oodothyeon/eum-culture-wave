@@ -422,9 +422,9 @@ export default function UnderwaterFooter() {
             onUpdate: () => {
               const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 70))
               const sc = 1 - p
-              // once it shrinks below half size, just vanish from the screen
-              if (sc < 0.5) {
-                f.el.style.visibility = 'hidden'
+              // below 70% size, fade out quickly instead of vanishing abruptly
+              if (sc < 0.7) {
+                f.el.style.opacity = String(Math.max(0, (sc - 0.4) / 0.3))
               }
               f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%, -50%) rotate(${f.rot}deg) scale(${Math.max(0.05, sc)})`
             },
