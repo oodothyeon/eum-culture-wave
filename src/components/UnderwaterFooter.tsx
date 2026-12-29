@@ -166,7 +166,7 @@ export default function UnderwaterFooter() {
       gsap.fromTo(
         f,
         { y: f.y, opacity: 0 },
-        { y: dropY, opacity: 0.92, duration: 1.4 + Math.random(), ease: 'power1.out' },
+        { y: dropY, opacity: 0.92, duration: 2.8 + Math.random() * 2, ease: 'power1.out' },
       )
     }
 
@@ -384,12 +384,12 @@ export default function UnderwaterFooter() {
           f.eaten = true
           // wiggle + gulp, food gets sucked into the mouth and shrinks away
           S.gulp = 1
-          gsap.to(S, { gulp: 0, duration: 0.45, ease: 'power2.out' })
+          gsap.to(S, { gulp: 0, duration: 0.9, ease: 'power2.out' })
           gsap.to(f, {
             x: mouthX,
             y: mouthY,
             rot: f.rot + 360,
-            duration: 0.45,
+            duration: 0.9,
             ease: 'power2.in',
             onUpdate: () => {
               const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 85))
