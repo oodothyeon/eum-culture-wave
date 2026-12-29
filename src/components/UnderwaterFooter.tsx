@@ -102,7 +102,6 @@ export default function UnderwaterFooter() {
       leap: 0, // brief breach above the waterline when flipping near the surface
       dir: 1, // facing; held constant during a flip so the head never swings left-right
       flipping: false,
-      gulp: 0, // brief scale-up when swallowing food
     }
     let lastEat = -Infinity
 
@@ -121,6 +120,8 @@ export default function UnderwaterFooter() {
     const FOOD_TARGET = 10
     const FOOD_MIN = 6
     const FOOD_MARGIN = 56 // keep away from edges so nothing parks in a corner
+    const MIN_GAP = 110 // minimum spawn distance between food objects
+    const MIN_GAP_SQ = MIN_GAP * MIN_GAP
     type Food = {
       el: HTMLImageElement
       x: number
@@ -140,18 +141,27 @@ export default function UnderwaterFooter() {
       if (!layer || foods.length >= FOOD_TARGET) return
       const fr = footer.getBoundingClientRect()
       const wh = water.getBoundingClientRect().height
-      const k = effectScale()
+      const k = effectScale() * 0.9 // 90% of the previous size
       const el = document.createElement('img')
       el.src = FOOD_SRC[Math.floor(Math.random() * FOOD_SRC.length)]
       el.draggable = false
-      el.style.cssText = `position:absolute;left:0;top:0;width:${46 * k}px;opacity:0;pointer-events:none;`
+      el.style.cssText = `position:absolute;left:0;top:0;width:${Math.round(46 * k)}px;opacity:0;pointer-events:none;`
       layer.appendChild(el)
       const sink = Math.random() < 0.6 // most sink, some float
+      // pick a spot that doesn't overlap existing food (min distance), retry a few times
+      let fx = 0
+      let fy = 0
+      for (let attempt = 0; attempt < 12; attempt++) {
+        fx = FOOD_MARGIN + Math.random() * Math.max(1, fr.width - FOOD_MARGIN * 2)
+        fy = 30 + Math.random() * Math.max(1, wh - 90)
+        const clear = foods.every((o) => Math.hypot(o.x - fx, o.y - fy) >= MIN_GAP)
+        if (clear || attempt === 11) break
+      }
       const f: Food = {
         el,
-        x: FOOD_MARGIN + Math.random() * Math.max(1, fr.width - FOOD_MARGIN * 2),
+        x: fx,
         // spawn slightly above the target depth, then drop/settle into place
-        y: 30 + Math.random() * Math.max(1, wh - 90),
+        y: fy,
         vx: (Math.random() - 0.5) * 0.35,
         vy: sink ? 0.25 + Math.random() * 0.2 : -(0.12 + Math.random() * 0.12),
         rot: Math.random() * 360,
@@ -351,9 +361,7 @@ export default function UnderwaterFooter() {
       const tilt = depthFactor * Math.max(-12, Math.min(12, S.vy * 1.2))
       // fixed breach lift — independent of depth, so no position kink at the surface
       const lift = S.leap * 140
-      // gulp: brief scale-up when eating (image-free "swallow" cue)
-      const gulp = 1 + (S.gulp ?? 0) * 0.18
-      whale.style.transform = `translate(${S.x}px, ${S.y - lift}px) translate(-50%, -50%) rotate(${S.rot + tilt}deg) scaleX(${S.dir * gulp}) scaleY(${gulp})`
+      whale.style.transform = `translate(${S.x}px, ${S.y - lift}px) translate(-50%, -50%) rotate(${S.rot + tilt}deg) scaleX(${S.dir})`
 
       // ---- food drift (current-like) + whale eating ----
       const wh = water.getBoundingClientRect().height
@@ -361,6 +369,28 @@ export default function UnderwaterFooter() {
       const t = now2 / 1000
       const mouthX = S.x + S.dir * 70
       const mouthY = S.y - lift
+      // gentle separation so drifting food never piles up on each other
+      for (let i = 0; i < foods.length; i++) {
+        const a = foods[i]
+        if (a.eaten) continue
+        for (let j = i + 1; j < foods.length; j++) {
+          const b = foods[j]
+          if (b.eaten) continue
+          const dx = b.x - a.x
+          const dy = b.y - a.y
+          const d2 = dx * dx + dy * dy
+          if (d2 < MIN_GAP_SQ && d2 > 0.01) {
+            const d = Math.sqrt(d2)
+            const push = ((MIN_GAP - d) / MIN_GAP) * 0.5
+            const nx = dx / d
+            const ny = dy / d
+            a.x -= nx * push
+            a.y -= ny * push
+            b.x += nx * push
+            b.y += ny * push
+          }
+        }
+      }
       for (const f of foods) {
         if (f.eaten) continue
         // current: slow horizontal drift + gentle bobbing; bounce off margins
@@ -382,9 +412,7 @@ export default function UnderwaterFooter() {
         if (d < 85 && now2 - lastEat > 1800) {
           lastEat = now2
           f.eaten = true
-          // wiggle + gulp, food gets sucked into the mouth and shrinks away
-          S.gulp = 1
-          gsap.to(S, { gulp: 0, duration: 0.9, ease: 'power2.out' })
+          // food gets sucked into the mouth and shrinks away
           gsap.to(f, {
             x: mouthX,
             y: mouthY,
