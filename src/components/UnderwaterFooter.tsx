@@ -162,10 +162,10 @@ export default function UnderwaterFooter() {
         x: fx,
         // spawn slightly above the target depth, then drop/settle into place
         y: fy,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: sink ? 0.12 + Math.random() * 0.1 : -(0.06 + Math.random() * 0.06),
+        vx: (Math.random() - 0.5) * 0.26,
+        vy: sink ? 0.18 + Math.random() * 0.15 : -(0.09 + Math.random() * 0.09),
         rot: Math.random() * 360,
-        vr: (Math.random() - 0.5) * 0.6,
+        vr: (Math.random() - 0.5) * 0.9,
         phase: Math.random() * Math.PI * 2,
         opacity: 0,
         eaten: false,
@@ -176,7 +176,7 @@ export default function UnderwaterFooter() {
       gsap.fromTo(
         f,
         { y: f.y, opacity: 0 },
-        { y: dropY, opacity: 0.92, duration: 3.4 + Math.random() * 2.4, ease: 'power1.out' },
+        { y: dropY, opacity: 0.92, duration: 2.8 + Math.random() * 2, ease: 'power1.out' },
       )
     }
 
@@ -394,8 +394,8 @@ export default function UnderwaterFooter() {
       for (const f of foods) {
         if (f.eaten) continue
         // current: slow horizontal drift + gentle bobbing; bounce off margins
-        f.x += f.vx + Math.sin(t * 0.25 + f.phase) * 0.06
-        f.y += f.vy * 0.2 + Math.cos(t * 0.35 + f.phase) * 0.05
+        f.x += f.vx + Math.sin(t * 0.375 + f.phase) * 0.09
+        f.y += f.vy * 0.3 + Math.cos(t * 0.525 + f.phase) * 0.075
         f.rot += f.vr
         const minX = FOOD_MARGIN
         const maxX = fr.width - FOOD_MARGIN
@@ -417,7 +417,7 @@ export default function UnderwaterFooter() {
             x: mouthX,
             y: mouthY,
             rot: f.rot + 360,
-            duration: 1.1,
+            duration: 0.9,
             ease: 'power2.in',
             onUpdate: () => {
               const p = 1 - Math.min(1, Math.max(0, Math.hypot(f.x - mouthX, f.y - mouthY) / 70))
