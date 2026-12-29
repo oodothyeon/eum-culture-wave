@@ -117,8 +117,10 @@ export default function UnderwaterFooter() {
 
     // ---- food objects (shrimp / bag / can) scattered in the sea ----
     const FOOD_SRC = [foodShrimp, foodBag, foodCan]
-    const FOOD_TARGET = 10
-    const FOOD_MIN = 6
+    // half the food count on touch screens (smaller sea area)
+    const isTouch = window.matchMedia('(pointer: coarse)').matches
+    const FOOD_TARGET = isTouch ? 5 : 10
+    const FOOD_MIN = isTouch ? 3 : 6
     const FOOD_MARGIN = 56 // keep away from edges so nothing parks in a corner
     const MIN_GAP = 110 // minimum spawn distance between food objects
     const MIN_GAP_SQ = MIN_GAP * MIN_GAP
@@ -180,8 +182,9 @@ export default function UnderwaterFooter() {
       )
     }
 
-    // initial scatter: 7-10 objects
-    for (let i = 0; i < 7 + Math.floor(Math.random() * 4); i++) spawnFood()
+    // initial scatter: 7-10 on desktop, half that (4-5) on touch screens
+    const initialCount = isTouch ? 4 + Math.floor(Math.random() * 2) : 7 + Math.floor(Math.random() * 4)
+    for (let i = 0; i < initialCount; i++) spawnFood()
     // periodic respawn: when below FOOD_MIN, trickle back up to FOOD_TARGET
     const respawnTimer = window.setInterval(() => {
       if (foods.filter((f) => !f.eaten).length < FOOD_MIN) spawnFood()
