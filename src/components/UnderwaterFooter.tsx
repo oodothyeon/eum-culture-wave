@@ -516,7 +516,7 @@ export default function UnderwaterFooter() {
 
       {/* ===== Bottom info bar ??deep-water continuation ===== */}
       <div className="relative bg-gradient-to-b from-water-600 to-water-800 px-5 py-8 text-center">
-        <p className="text-xs font-medium tracking-wide text-white sm:text-lg">
+        <p className="text-xs font-medium tracking-wide text-white sm:text-base">
           {/* mobile: two fixed lines, small enough that line 1 never wraps */}
           <span className="sm:hidden">
             {footer.bottomBar.split('\n')[0]}
@@ -526,7 +526,7 @@ export default function UnderwaterFooter() {
           {/* desktop: single line with pipe separators */}
           <span className="hidden sm:inline">{footer.bottomBar.replace('\n', ' | ')}</span>
         </p>
-        <p className="mt-3 font-display text-[10px] tracking-wide text-water-300 sm:text-sm">{footer.copyright}</p>
+        <p className="mt-3 font-display text-[10px] tracking-wide text-water-300 sm:text-xs">{footer.copyright}</p>
       </div>
 
       {/* food + bubbles roam the entire footer (under the whale) */}
