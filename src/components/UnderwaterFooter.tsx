@@ -480,7 +480,7 @@ export default function UnderwaterFooter() {
             faceEls.forEach((el) => {
               el.style.opacity = el.dataset.face === 'base' ? '1' : '0'
             })
-          }, 4000)
+          }, 3500)
         }
       }
     }
