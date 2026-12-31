@@ -504,19 +504,19 @@ export default function UnderwaterFooter() {
         className="relative h-[40vh] bg-gradient-to-b from-water-300 via-water-400 to-water-600 lg:h-[60vh]"
       >
         {/* delicate double sine-wave waterline */}
-        <div className="wave-track-slow absolute -top-11 left-0 flex w-[200%] opacity-70">
-          <WaveTile className="h-12 w-1/2 text-water-foam" />
-          <WaveTile className="h-12 w-1/2 text-water-foam" />
+        <div className="wave-track-slow absolute -top-8 left-0 flex w-[200%] opacity-70 lg:-top-11">
+          <WaveTile className="h-8 w-1/2 text-water-foam lg:h-12" />
+          <WaveTile className="h-8 w-1/2 text-water-foam lg:h-12" />
         </div>
-        <div className="wave-track absolute -top-9 left-0 flex w-[200%]">
-          <WaveTile className="h-10 w-1/2 text-white" />
-          <WaveTile className="h-10 w-1/2 text-white" />
+        <div className="wave-track absolute -top-6 left-0 flex w-[200%] lg:-top-9">
+          <WaveTile className="h-[26px] w-1/2 text-white lg:h-10" />
+          <WaveTile className="h-[26px] w-1/2 text-white lg:h-10" />
         </div>
       </div>
 
       {/* ===== Bottom info bar ??deep-water continuation ===== */}
       <div className="relative bg-gradient-to-b from-water-600 to-water-800 px-5 py-8 text-center">
-        <p className="text-base font-medium tracking-wide text-white sm:text-lg">{footer.bottomBar}</p>
+        <p className="text-[11px] font-medium tracking-wide text-white sm:text-lg">{footer.bottomBar}</p>
         <p className="mt-3 font-display text-sm tracking-wide text-water-300">{footer.copyright}</p>
       </div>
 
