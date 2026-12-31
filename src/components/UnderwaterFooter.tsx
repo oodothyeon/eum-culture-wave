@@ -526,7 +526,7 @@ export default function UnderwaterFooter() {
           {/* desktop: single line with pipe separators */}
           <span className="hidden sm:inline">{footer.bottomBar.replace('\n', ' | ')}</span>
         </p>
-        <p className="mt-3 font-display text-sm tracking-wide text-water-300">{footer.copyright}</p>
+        <p className="mt-3 font-display text-[10px] tracking-wide text-water-300 sm:text-sm">{footer.copyright}</p>
       </div>
 
       {/* food + bubbles roam the entire footer (under the whale) */}
