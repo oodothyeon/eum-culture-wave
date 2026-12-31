@@ -5,6 +5,9 @@ import { siteContent } from '../data/siteContent'
 import foodShrimp from '../assets/images/food-shrimp.svg'
 import foodBag from '../assets/images/food-bag.svg'
 import foodCan from '../assets/images/food-can.svg'
+import whaleSmile from '../assets/images/whale-smile.svg'
+import whaleFrown from '../assets/images/whale-frown.svg'
+import whaleTear from '../assets/images/whale-tear.svg'
 
 // Cross-section height: viewport-ratio driven — mobile 1/2, desktop 2/3 of the screen
 // (set via Tailwind classes on the water div; the JS side reads the real pixel height)
@@ -12,15 +15,29 @@ import foodCan from '../assets/images/food-can.svg'
 /** Custom whale image if provided, otherwise the white line-art whale (SVG). */
 function WhaleArt() {
   const [failed, setFailed] = useState(false)
+  const faces = [
+    { key: 'base', src: siteContent.footer.whaleImage },
+    { key: 'smile', src: whaleSmile },
+    { key: 'frown', src: whaleFrown },
+    { key: 'tear', src: whaleTear },
+  ]
   if (!failed) {
     return (
-      <img
-        src={siteContent.footer.whaleImage}
-        alt="whale"
-        onError={() => setFailed(true)}
-        className="h-[76px] w-[152px] -scale-x-100 object-contain lg:h-[95px] lg:w-[190px]"
-        draggable={false}
-      />
+      <div className="relative h-[76px] w-[152px] lg:h-[95px] lg:w-[190px]" data-whale-pop>
+        {faces.map((f, i) => (
+          <img
+            key={f.key}
+            src={f.src}
+            alt="whale"
+            data-face={f.key}
+            onError={i === 0 ? () => setFailed(true) : undefined}
+            draggable={false}
+            className={`absolute inset-0 h-full w-full -scale-x-100 object-contain transition-opacity duration-200 ${
+              i === 0 ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
+      </div>
     )
   }
   return <WhaleSvg />
@@ -134,8 +151,11 @@ export default function UnderwaterFooter() {
       vr: number
       phase: number
       opacity: number
+      face: 'smile' | 'frown' | 'tear'
       eaten: boolean
     }
+    // food index -> whale face: shrimp=smile, bag=tear, can=frown
+    const FOOD_FACE: Array<'smile' | 'frown' | 'tear'> = ['smile', 'tear', 'frown']
     const foods: Food[] = []
 
     const spawnFood = () => {
@@ -145,7 +165,8 @@ export default function UnderwaterFooter() {
       const wh = water.getBoundingClientRect().height
       const k = effectScale() * 0.95 // 95% of the previous size
       const el = document.createElement('img')
-      el.src = FOOD_SRC[Math.floor(Math.random() * FOOD_SRC.length)]
+      const srcIdx = Math.floor(Math.random() * FOOD_SRC.length)
+      el.src = FOOD_SRC[srcIdx]
       el.draggable = false
       el.style.cssText = `position:absolute;left:0;top:0;width:${Math.round(46 * k)}px;opacity:0;pointer-events:none;`
       layer.appendChild(el)
@@ -170,6 +191,7 @@ export default function UnderwaterFooter() {
         vr: (Math.random() - 0.5) * 0.9,
         phase: Math.random() * Math.PI * 2,
         opacity: 0,
+        face: FOOD_FACE[srcIdx],
         eaten: false,
       }
       foods.push(f)
@@ -444,6 +466,21 @@ export default function UnderwaterFooter() {
             },
           })
           spawnBubbles()
+          // face swap: crossfade to the food's expression, pop scale, revert after a beat
+          // hide base, crossfade to the food's expression
+          const faceEls = whale.querySelectorAll<HTMLElement>('[data-face]')
+          faceEls.forEach((el) => {
+            el.style.opacity = el.dataset.face === f.face ? '1' : '0'
+          })
+          const pop = whale.querySelector<HTMLElement>('[data-whale-pop]')
+          if (pop) {
+            gsap.fromTo(pop, { scale: 1 }, { scale: 1.08, duration: 0.18, ease: 'power2.out', yoyo: true, repeat: 1 })
+          }
+          window.setTimeout(() => {
+            faceEls.forEach((el) => {
+              el.style.opacity = el.dataset.face === 'base' ? '1' : '0'
+            })
+          }, 2200)
         }
       }
     }
