@@ -258,6 +258,11 @@ export default function UnderwaterFooter() {
       if (S.flipping) return
       S.flipping = true
       spawnBubbles()
+      // grin while airborne
+      const faceEls = whale.querySelectorAll<HTMLElement>('[data-face]')
+      faceEls.forEach((el) => {
+        el.style.opacity = el.dataset.face === 'smile' ? '1' : '0'
+      })
       // near the surface the spin breaches clearly above the waterline;
       // deep down it stays submerged
       const peak = S.y < 160 ? 1 : 0
@@ -271,6 +276,13 @@ export default function UnderwaterFooter() {
         .to(S, { leap: peak, duration: 0.7, ease: 'power1.out' }, 0)
         .to(S, { rot: S.rot + 360 * (turnSign >= 0 ? 1 : -1), duration: 2.2, ease: 'power1.inOut' }, 0.2)
         .to(S, { leap: 0, duration: 1.0, ease: 'power1.inOut' }, 1.6) // gentle drop back into the water
+        .call(() => {
+          // back to the neutral face once the flip is done
+          const els = whale.querySelectorAll<HTMLElement>('[data-face]')
+          els.forEach((el) => {
+            el.style.opacity = el.dataset.face === 'base' ? '1' : '0'
+          })
+        })
     }
 
     const onMove = (clientX: number, clientY: number) => {
