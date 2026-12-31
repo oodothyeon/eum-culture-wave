@@ -32,7 +32,7 @@ function WhaleArt() {
             data-face={f.key}
             onError={i === 0 ? () => setFailed(true) : undefined}
             draggable={false}
-            className={`absolute inset-0 h-full w-full -scale-x-100 object-contain transition-opacity duration-200 ${
+            className={`absolute inset-0 h-full w-full -scale-x-100 object-contain transition-opacity duration-500 ${
               i === 0 ? 'opacity-100' : 'opacity-0'
             }`}
           />
@@ -480,7 +480,7 @@ export default function UnderwaterFooter() {
             faceEls.forEach((el) => {
               el.style.opacity = el.dataset.face === 'base' ? '1' : '0'
             })
-          }, 3500)
+          }, 4000)
         }
       }
     }
