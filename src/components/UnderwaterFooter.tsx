@@ -516,7 +516,16 @@ export default function UnderwaterFooter() {
 
       {/* ===== Bottom info bar ??deep-water continuation ===== */}
       <div className="relative bg-gradient-to-b from-water-600 to-water-800 px-5 py-8 text-center">
-        <p className="whitespace-pre-line text-base font-medium tracking-wide text-white sm:text-lg">{footer.bottomBar}</p>
+        <p className="text-xs font-medium tracking-wide text-white sm:text-lg">
+          {/* mobile: two fixed lines, small enough that line 1 never wraps */}
+          <span className="sm:hidden">
+            {footer.bottomBar.split('\n')[0]}
+            <br />
+            {footer.bottomBar.split('\n')[1]}
+          </span>
+          {/* desktop: single line with pipe separators */}
+          <span className="hidden sm:inline">{footer.bottomBar.replace('\n', ' | ')}</span>
+        </p>
         <p className="mt-3 font-display text-sm tracking-wide text-water-300">{footer.copyright}</p>
       </div>
 
